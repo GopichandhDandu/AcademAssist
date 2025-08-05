@@ -604,7 +604,39 @@
           const data = await response.json();
           hideTyping();
           
-          addMessage(`Here's your ${length} summary in ${style} style:<div class="ai-response">${data.summary}</div>`);
+          // Format the summary properly
+          const summaryData = data.summary;
+          let summaryHtml = '';
+          
+          if (style === 'bullet' && summaryData.keyPoints) {
+            summaryHtml = `
+              <div style="margin-bottom: 16px;">
+                <strong>Key Points:</strong>
+                <ul style="margin: 8px 0; padding-left: 20px;">
+                  ${summaryData.keyPoints.map(point => `<li style="margin: 4px 0;">${point}</li>`).join('')}
+                </ul>
+              </div>
+            `;
+          } else if (summaryData.content) {
+            summaryHtml = `<div style="line-height: 1.6; margin-bottom: 12px;">${summaryData.content}</div>`;
+          }
+          
+          if (summaryData.keyPoints && style !== 'bullet') {
+            summaryHtml += `
+              <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+                <strong style="font-size: 13px; color: #64748b;">Key Points:</strong>
+                <ul style="margin: 8px 0; padding-left: 20px; font-size: 13px; color: #64748b;">
+                  ${summaryData.keyPoints.map(point => `<li style="margin: 2px 0;">${point}</li>`).join('')}
+                </ul>
+              </div>
+            `;
+          }
+          
+          if (summaryData.reduction) {
+            summaryHtml += `<div style="margin-top: 8px; font-size: 12px; color: #64748b;">📊 Reduced by ${summaryData.reduction}% from original text</div>`;
+          }
+          
+          addMessage(`Here's your ${length} summary in ${style} style:<div class="ai-response">${summaryHtml}</div>`);
           
         } catch (error) {
           hideTyping();
