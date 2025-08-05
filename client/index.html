@@ -5,298 +5,683 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyMind - AI Study Assistant</title>
     <style>
-      body {
-        font-family: Arial, sans-serif;
+      * {
         margin: 0;
-        padding: 20px;
-        background-color: #f9f9f9;
+        padding: 0;
+        box-sizing: border-box;
       }
-      .container {
-        max-width: 1200px;
+      
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        height: 100vh;
+        overflow: hidden;
+      }
+      
+      .chat-container {
+        display: flex;
+        height: 100vh;
+        max-width: 1400px;
         margin: 0 auto;
         background: white;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        box-shadow: 0 0 50px rgba(0,0,0,0.1);
       }
-      .header {
+      
+      /* Sidebar */
+      .sidebar {
+        width: 320px;
+        background: #f8fafc;
+        border-right: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+      }
+      
+      .sidebar-header {
+        padding: 20px;
+        border-bottom: 1px solid #e2e8f0;
+        background: white;
+      }
+      
+      .logo-section {
         display: flex;
         align-items: center;
-        margin-bottom: 30px;
-        padding-bottom: 20px;
-        border-bottom: 1px solid #eee;
+        margin-bottom: 20px;
       }
+      
       .logo {
-        width: 40px;
-        height: 40px;
-        background: #3b82f6;
-        border-radius: 8px;
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
         display: flex;
         align-items: center;
         justify-content: center;
         color: white;
         font-weight: bold;
-        margin-right: 15px;
+        font-size: 20px;
+        margin-right: 12px;
       }
-      .tabs {
+      
+      .logo-text h1 {
+        font-size: 24px;
+        color: #1a202c;
+        margin-bottom: 4px;
+      }
+      
+      .logo-text p {
+        color: #64748b;
+        font-size: 14px;
+      }
+      
+      .feature-tabs {
         display: flex;
-        gap: 10px;
-        margin-bottom: 20px;
+        flex-direction: column;
+        gap: 8px;
       }
-      .tab {
-        padding: 10px 20px;
-        background: #f3f4f6;
+      
+      .feature-tab {
+        padding: 12px 16px;
+        background: transparent;
         border: none;
-        border-radius: 6px;
-        cursor: pointer;
-      }
-      .tab.active {
-        background: #3b82f6;
-        color: white;
-      }
-      .content {
-        padding: 20px;
-        border: 1px solid #e5e7eb;
         border-radius: 8px;
-      }
-      input, textarea, select {
-        width: 100%;
-        padding: 10px;
-        margin: 10px 0;
-        border: 1px solid #d1d5db;
-        border-radius: 4px;
-        box-sizing: border-box;
-      }
-      button {
-        background: #3b82f6;
-        color: white;
-        padding: 12px 24px;
-        border: none;
-        border-radius: 6px;
+        text-align: left;
         cursor: pointer;
-        width: 100%;
-        margin-top: 10px;
+        font-size: 14px;
+        color: #64748b;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
       }
-      button:hover {
-        background: #2563eb;
+      
+      .feature-tab:hover {
+        background: #e2e8f0;
+      }
+      
+      .feature-tab.active {
+        background: #667eea;
+        color: white;
+      }
+      
+      .tab-icon {
+        font-size: 18px;
+      }
+      
+      /* Chat Area */
+      .chat-area {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: white;
+      }
+      
+      .chat-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #e2e8f0;
+        background: white;
+      }
+      
+      .chat-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 4px;
+      }
+      
+      .chat-subtitle {
+        color: #64748b;
+        font-size: 14px;
+      }
+      
+      .messages-container {
+        flex: 1;
+        overflow-y: auto;
+        padding: 24px;
+        background: #fafbfc;
+      }
+      
+      .message {
+        margin-bottom: 20px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      
+      .message.user {
+        flex-direction: row-reverse;
+      }
+      
+      .message-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      
+      .message.user .message-avatar {
+        background: #667eea;
+        color: white;
+      }
+      
+      .message.ai .message-avatar {
+        background: #e2e8f0;
+        color: #64748b;
+      }
+      
+      .message-content {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      
+      .message.user .message-content {
+        background: #667eea;
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+      
+      .message.ai .message-content {
+        background: white;
+        color: #1a202c;
+        border: 1px solid #e2e8f0;
+        border-bottom-left-radius: 4px;
+      }
+      
+      .ai-response {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 8px;
+      }
+      
+      .topic-item {
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+        border-left: 3px solid #667eea;
+      }
+      
+      .topic-title {
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 4px;
+      }
+      
+      .topic-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      
+      .quiz-question {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      
+      .question-text {
+        font-weight: 600;
+        color: #1a202c;
+        margin-bottom: 12px;
+      }
+      
+      .question-options {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .question-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+      
+      /* Input Area */
+      .input-area {
+        border-top: 1px solid #e2e8f0;
+        background: white;
+        padding: 20px 24px;
+      }
+      
+      .input-form {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .input-row {
+        display: flex;
+        gap: 12px;
+      }
+      
+      .input-field {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        resize: none;
+        font-family: inherit;
+      }
+      
+      .input-field:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+      
+      .select-field {
+        padding: 12px 16px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 14px;
+        background: white;
+        min-width: 120px;
+      }
+      
+      .send-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        align-self: flex-start;
+      }
+      
+      .send-button:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      }
+      
+      .send-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      
+      .typing-indicator {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        color: #64748b;
+        font-size: 14px;
+        margin-bottom: 12px;
+      }
+      
+      .typing-dots {
+        display: flex;
+        gap: 4px;
+      }
+      
+      .typing-dot {
+        width: 6px;
+        height: 6px;
+        background: #64748b;
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+      }
+      
+      .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+      .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+      
+      @keyframes typing {
+        0%, 60%, 100% { transform: translateY(0); }
+        30% { transform: translateY(-10px); }
+      }
+      
+      /* Responsive */
+      @media (max-width: 768px) {
+        .sidebar {
+          width: 280px;
+        }
+        
+        .message-content {
+          max-width: 85%;
+        }
       }
     </style>
   </head>
   <body>
-    <div class="container">
-      <div class="header">
-        <div class="logo">S</div>
-        <div>
-          <h1 style="margin: 0; font-size: 24px;">StudyMind</h1>
-          <p style="margin: 0; color: #666; font-size: 14px;">AI Study Assistant</p>
+    <div class="chat-container">
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo-section">
+            <div class="logo">S</div>
+            <div class="logo-text">
+              <h1>StudyMind</h1>
+              <p>AI Study Assistant</p>
+            </div>
+          </div>
+          
+          <div class="feature-tabs">
+            <button class="feature-tab active" onclick="switchFeature('recommendations')" data-feature="recommendations">
+              <span class="tab-icon">📚</span>
+              <span>Topic Recommendations</span>
+            </button>
+            <button class="feature-tab" onclick="switchFeature('summarization')" data-feature="summarization">
+              <span class="tab-icon">📄</span>
+              <span>Text Summarization</span>
+            </button>
+            <button class="feature-tab" onclick="switchFeature('quiz')" data-feature="quiz">
+              <span class="tab-icon">❓</span>
+              <span>Quiz Generation</span>
+            </button>
+          </div>
         </div>
       </div>
-      
-      <h2>Welcome to your AI Study Assistant</h2>
-      <p style="color: #666; margin-bottom: 30px;">Get personalized study recommendations, summarize complex texts, and test your knowledge with AI-generated quizzes.</p>
-      
-      <div class="tabs">
-        <button class="tab active" onclick="showTab('recommendations')">📚 Topic Recommendations</button>
-        <button class="tab" onclick="showTab('summarization')">📄 Text Summarization</button>
-        <button class="tab" onclick="showTab('quiz')">❓ Quiz Generation</button>
-      </div>
-      
-      <div id="recommendations" class="content">
-        <h3>Get Study Topic Recommendations</h3>
-        <input type="text" id="subject-input" placeholder="Subject Area (e.g., Machine Learning, World History)">
-        <select id="level-select">
-          <option>Beginner</option>
-          <option selected>Intermediate</option>
-          <option>Advanced</option>
-          <option>Graduate Level</option>
-        </select>
-        <textarea id="focus-input" placeholder="Any specific areas you want to focus on? (Optional)" rows="3"></textarea>
-        <button onclick="generateRecommendations()">Generate Recommendations</button>
-        <div id="recommendations-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
-          <h4>Your Study Recommendations:</h4>
-          <div id="recommendations-content"></div>
+
+      <!-- Chat Area -->
+      <div class="chat-area">
+        <div class="chat-header">
+          <div class="chat-title" id="chat-title">Topic Recommendations</div>
+          <div class="chat-subtitle" id="chat-subtitle">Get personalized study topic suggestions</div>
         </div>
-      </div>
-      
-      <div id="summarization" class="content" style="display: none;">
-        <h3>Summarize Text</h3>
-        <textarea id="text-input" placeholder="Paste your text here to get a summary..." rows="8"></textarea>
-        <select id="length-select">
-          <option>brief</option>
-          <option selected>moderate</option>
-          <option>detailed</option>
-        </select>
-        <select id="style-select">
-          <option>academic</option>
-          <option selected>simple</option>
-          <option>bullet</option>
-        </select>
-        <button onclick="generateSummary()">Generate Summary</button>
-        <div id="summary-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
-          <h4>Summary:</h4>
-          <div id="summary-content"></div>
+        
+        <div class="messages-container" id="messages-container">
+          <div class="message ai">
+            <div class="message-avatar">AI</div>
+            <div class="message-content">
+              Hi! I'm your AI study assistant. I can help you with:
+              <br><br>
+              📚 <strong>Topic Recommendations</strong> - Get personalized study topics based on your subject and level
+              <br>
+              📄 <strong>Text Summarization</strong> - Convert long texts into digestible summaries
+              <br>
+              ❓ <strong>Quiz Generation</strong> - Create interactive quizzes to test your knowledge
+              <br><br>
+              What would you like to work on today?
+            </div>
+          </div>
         </div>
-      </div>
-      
-      <div id="quiz" class="content" style="display: none;">
-        <h3>Generate Quiz</h3>
-        <input type="text" id="topic-input" placeholder="Topic for quiz (e.g., Photosynthesis, World War II)">
-        <select id="count-select">
-          <option>5</option>
-          <option selected>10</option>
-          <option>15</option>
-        </select>
-        <select id="type-select">
-          <option>multiple_choice</option>
-          <option>true_false</option>
-          <option>short_answer</option>
-          <option selected>mixed</option>
-        </select>
-        <button onclick="generateQuiz()">Generate Quiz</button>
-        <div id="quiz-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
-          <h4>Your Quiz:</h4>
-          <div id="quiz-content"></div>
+        
+        <div class="typing-indicator" id="typing-indicator">
+          <span>AI is thinking</span>
+          <div class="typing-dots">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+        
+        <!-- Input Area -->
+        <div class="input-area">
+          <!-- Topic Recommendations Form -->
+          <div id="recommendations-form" class="input-form">
+            <div class="input-row">
+              <input type="text" id="subject-input" class="input-field" placeholder="What subject would you like to study? (e.g., Machine Learning, History)">
+              <select id="level-select" class="select-field">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+                <option value="Graduate Level">Graduate</option>
+              </select>
+            </div>
+            <textarea id="focus-input" class="input-field" rows="2" placeholder="Any specific areas you want to focus on? (Optional)"></textarea>
+            <button class="send-button" onclick="sendTopicRequest()">Get Study Topics</button>
+          </div>
+          
+          <!-- Text Summarization Form -->
+          <div id="summarization-form" class="input-form" style="display: none;">
+            <textarea id="text-input" class="input-field" rows="4" placeholder="Paste the text you want me to summarize..."></textarea>
+            <div class="input-row">
+              <select id="length-select" class="select-field">
+                <option value="brief">Brief Summary</option>
+                <option value="moderate" selected>Moderate Summary</option>
+                <option value="detailed">Detailed Summary</option>
+              </select>
+              <select id="style-select" class="select-field">
+                <option value="academic">Academic Style</option>
+                <option value="simple" selected>Simple Style</option>
+                <option value="bullet">Bullet Points</option>
+              </select>
+            </div>
+            <button class="send-button" onclick="sendSummaryRequest()">Summarize Text</button>
+          </div>
+          
+          <!-- Quiz Generation Form -->
+          <div id="quiz-form" class="input-form" style="display: none;">
+            <input type="text" id="topic-input" class="input-field" placeholder="What topic should I create a quiz about? (e.g., Photosynthesis, World War II)">
+            <div class="input-row">
+              <select id="count-select" class="select-field">
+                <option value="5">5 Questions</option>
+                <option value="10" selected>10 Questions</option>
+                <option value="15">15 Questions</option>
+              </select>
+              <select id="type-select" class="select-field">
+                <option value="multiple_choice">Multiple Choice</option>
+                <option value="true_false">True/False</option>
+                <option value="short_answer">Short Answer</option>
+                <option value="mixed" selected>Mixed Types</option>
+              </select>
+            </div>
+            <button class="send-button" onclick="sendQuizRequest()">Generate Quiz</button>
+          </div>
         </div>
       </div>
     </div>
 
     <script>
-      function showTab(tabName) {
-        // Hide all content
-        document.getElementById('recommendations').style.display = 'none';
-        document.getElementById('summarization').style.display = 'none';
-        document.getElementById('quiz').style.display = 'none';
+      let currentFeature = 'recommendations';
+      
+      function switchFeature(feature) {
+        currentFeature = feature;
         
-        // Remove active class from all tabs
-        const tabs = document.querySelectorAll('.tab');
-        tabs.forEach(tab => tab.classList.remove('active'));
+        // Update sidebar tabs
+        document.querySelectorAll('.feature-tab').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        document.querySelector(`[data-feature="${feature}"]`).classList.add('active');
         
-        // Show selected content and mark tab as active
-        document.getElementById(tabName).style.display = 'block';
-        event.target.classList.add('active');
+        // Update chat header
+        const titles = {
+          recommendations: { title: 'Topic Recommendations', subtitle: 'Get personalized study topic suggestions' },
+          summarization: { title: 'Text Summarization', subtitle: 'Convert long texts into digestible summaries' },
+          quiz: { title: 'Quiz Generation', subtitle: 'Create interactive quizzes to test your knowledge' }
+        };
+        
+        document.getElementById('chat-title').textContent = titles[feature].title;
+        document.getElementById('chat-subtitle').textContent = titles[feature].subtitle;
+        
+        // Show/hide input forms
+        document.getElementById('recommendations-form').style.display = feature === 'recommendations' ? 'flex' : 'none';
+        document.getElementById('summarization-form').style.display = feature === 'summarization' ? 'flex' : 'none';
+        document.getElementById('quiz-form').style.display = feature === 'quiz' ? 'flex' : 'none';
       }
-
-      async function generateRecommendations() {
-        const subject = document.getElementById('subject-input').value;
-        const level = document.getElementById('level-select').value;
-        const focus = document.getElementById('focus-input').value;
+      
+      function addMessage(content, isUser = false) {
+        const messagesContainer = document.getElementById('messages-container');
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
         
-        if (!subject.trim()) {
+        messageDiv.innerHTML = `
+          <div class="message-avatar">${isUser ? 'You' : 'AI'}</div>
+          <div class="message-content">${content}</div>
+        `;
+        
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+      
+      function showTyping() {
+        document.getElementById('typing-indicator').style.display = 'flex';
+        document.getElementById('messages-container').scrollTop = document.getElementById('messages-container').scrollHeight;
+      }
+      
+      function hideTyping() {
+        document.getElementById('typing-indicator').style.display = 'none';
+      }
+      
+      async function sendTopicRequest() {
+        const subject = document.getElementById('subject-input').value.trim();
+        const level = document.getElementById('level-select').value;
+        const focus = document.getElementById('focus-input').value.trim();
+        
+        if (!subject) {
           alert('Please enter a subject area');
           return;
         }
-
-        const button = event.target;
-        button.disabled = true;
-        button.textContent = 'Generating...';
-
+        
+        // Add user message
+        const userMessage = `I'd like study topic recommendations for ${subject} at ${level} level${focus ? `. Focus areas: ${focus}` : '.'}`;
+        addMessage(userMessage, true);
+        
+        // Clear inputs
+        document.getElementById('subject-input').value = '';
+        document.getElementById('focus-input').value = '';
+        
+        showTyping();
+        
         try {
           const response = await fetch('/api/study-topics', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ subject, level, specificAreas: focus })
           });
-
+          
           const data = await response.json();
+          hideTyping();
           
-          document.getElementById('recommendations-content').innerHTML = 
-            data.topics.map(topic => `
-              <div style="margin-bottom: 15px; padding: 10px; border-left: 3px solid #3b82f6;">
-                <h5 style="margin: 0 0 5px 0; color: #1f2937;">${topic.title}</h5>
-                <p style="margin: 0; color: #6b7280; font-size: 14px;">${topic.description}</p>
+          const topicsHtml = data.topics.map(topic => `
+            <div class="topic-item">
+              <div class="topic-title">${topic.title}</div>
+              <div class="topic-description">${topic.description}</div>
+              <div style="margin-top: 8px; font-size: 12px; color: #64748b;">
+                ⏱️ ${topic.duration} • 📊 ${topic.difficulty}
               </div>
-            `).join('');
+            </div>
+          `).join('');
           
-          document.getElementById('recommendations-result').style.display = 'block';
+          addMessage(`Here are your personalized study topics for ${subject}:<div class="ai-response">${topicsHtml}</div>`);
+          
         } catch (error) {
-          alert('Error generating recommendations. Please try again.');
-        } finally {
-          button.disabled = false;
-          button.textContent = 'Generate Recommendations';
+          hideTyping();
+          addMessage('Sorry, I encountered an error generating your study topics. Please try again.');
         }
       }
-
-      async function generateSummary() {
-        const text = document.getElementById('text-input').value;
+      
+      async function sendSummaryRequest() {
+        const text = document.getElementById('text-input').value.trim();
         const length = document.getElementById('length-select').value;
         const style = document.getElementById('style-select').value;
         
-        if (!text.trim()) {
+        if (!text) {
           alert('Please enter text to summarize');
           return;
         }
-
-        const button = event.target;
-        button.disabled = true;
-        button.textContent = 'Generating...';
-
+        
+        // Add user message
+        addMessage(`Please summarize this text (${length}, ${style} style):\n\n"${text.substring(0, 150)}${text.length > 150 ? '...' : '}"`, true);
+        
+        // Clear input
+        document.getElementById('text-input').value = '';
+        
+        showTyping();
+        
         try {
           const response = await fetch('/api/summaries', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text, length, style })
           });
-
+          
           const data = await response.json();
+          hideTyping();
           
-          document.getElementById('summary-content').innerHTML = `
-            <div style="white-space: pre-wrap; line-height: 1.6;">${data.summary}</div>
-          `;
+          addMessage(`Here's your ${length} summary in ${style} style:<div class="ai-response">${data.summary}</div>`);
           
-          document.getElementById('summary-result').style.display = 'block';
         } catch (error) {
-          alert('Error generating summary. Please try again.');
-        } finally {
-          button.disabled = false;
-          button.textContent = 'Generate Summary';
+          hideTyping();
+          addMessage('Sorry, I encountered an error summarizing your text. Please try again.');
         }
       }
-
-      async function generateQuiz() {
-        const topic = document.getElementById('topic-input').value;
+      
+      async function sendQuizRequest() {
+        const topic = document.getElementById('topic-input').value.trim();
         const count = parseInt(document.getElementById('count-select').value);
         const type = document.getElementById('type-select').value;
         
-        if (!topic.trim()) {
+        if (!topic) {
           alert('Please enter a quiz topic');
           return;
         }
-
-        const button = event.target;
-        button.disabled = true;
-        button.textContent = 'Generating...';
-
+        
+        // Add user message
+        addMessage(`Create a ${count}-question ${type.replace('_', ' ')} quiz about ${topic}`, true);
+        
+        // Clear input
+        document.getElementById('topic-input').value = '';
+        
+        showTyping();
+        
         try {
           const response = await fetch('/api/quizzes', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ topic, questionCount: count, questionType: type })
           });
-
+          
           const data = await response.json();
+          hideTyping();
           
-          document.getElementById('quiz-content').innerHTML = 
-            data.questions.map((q, i) => `
-              <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 6px;">
-                <h5 style="margin: 0 0 10px 0;">Question ${i + 1}: ${q.question}</h5>
-                ${q.options ? q.options.map((opt, j) => `
-                  <div style="margin: 5px 0;">
-                    <input type="radio" name="q${i}" value="${j}"> ${opt}
-                  </div>
-                `).join('') : `
-                  <textarea placeholder="Your answer..." style="width: 100%; margin-top: 10px; padding: 8px;"></textarea>
-                `}
-              </div>
-            `).join('');
+          const quizHtml = data.questions.map((q, i) => `
+            <div class="quiz-question">
+              <div class="question-text">Question ${i + 1}: ${q.question}</div>
+              ${q.options ? `
+                <div class="question-options">
+                  ${q.options.map((opt, j) => `
+                    <div class="question-option">
+                      <input type="radio" name="q${i}" value="${j}" id="q${i}_${j}">
+                      <label for="q${i}_${j}">${opt}</label>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <textarea placeholder="Your answer..." style="width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #e2e8f0; border-radius: 6px; resize: vertical;"></textarea>
+              `}
+            </div>
+          `).join('');
           
-          document.getElementById('quiz-result').style.display = 'block';
+          addMessage(`Here's your ${count}-question quiz about ${topic}:<div class="ai-response">${quizHtml}<button style="margin-top: 12px; padding: 8px 16px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer;" onclick="checkAnswers()">Check Answers</button></div>`);
+          
         } catch (error) {
-          alert('Error generating quiz. Please try again.');
-        } finally {
-          button.disabled = false;
-          button.textContent = 'Generate Quiz';
+          hideTyping();
+          addMessage('Sorry, I encountered an error generating your quiz. Please try again.');
         }
       }
+      
+      function checkAnswers() {
+        addMessage('Great job completing the quiz! In a full version, I would check your answers and provide feedback.', false);
+      }
+      
+      // Allow Enter key to submit forms
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          if (currentFeature === 'recommendations' && document.getElementById('subject-input') === document.activeElement) {
+            e.preventDefault();
+            sendTopicRequest();
+          } else if (currentFeature === 'quiz' && document.getElementById('topic-input') === document.activeElement) {
+            e.preventDefault();
+            sendQuizRequest();
+          }
+        }
+      });
     </script>
   </body>
 </html>
