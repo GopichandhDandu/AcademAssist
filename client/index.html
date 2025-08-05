@@ -587,7 +587,7 @@
         }
         
         // Add user message
-        addMessage(`Please summarize this text (${length}, ${style} style):\n\n"${text.substring(0, 150)}${text.length > 150 ? '...' : '}"`, true);
+        addMessage(`Please summarize this text (${length}, ${style} style):\n\n"${text.substring(0, 150)}${text.length > 150 ? '...' : ''}"`, true);
         
         // Clear input
         document.getElementById('text-input').value = '';
