@@ -7,8 +7,12 @@ const rootElement = document.getElementById("root");
 console.log("Root element:", rootElement);
 
 if (rootElement) {
-  createRoot(rootElement).render(<App />);
-  console.log("React app rendered successfully");
+  try {
+    createRoot(rootElement).render(<App />);
+    console.log("React app rendered successfully");
+  } catch (error) {
+    console.error("Error rendering React app:", error);
+  }
 } else {
   console.error("Root element not found!");
 }
