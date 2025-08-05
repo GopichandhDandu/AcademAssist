@@ -21,7 +21,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         recommendations
       });
 
-      res.json(studyTopic);
+      res.json({ topics: recommendations });
     } catch (error: any) {
       res.status(400).json({ 
         message: error.message || "Failed to generate study topic recommendations" 
@@ -57,7 +57,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         summary: summaryResult
       });
 
-      res.json(textSummary);
+      res.json({ summary: summaryResult });
     } catch (error: any) {
       res.status(400).json({ 
         message: error.message || "Failed to generate text summary" 
@@ -96,7 +96,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         questions
       });
 
-      res.json(quiz);
+      res.json({ questions });
     } catch (error: any) {
       res.status(400).json({ 
         message: error.message || "Failed to generate quiz" 

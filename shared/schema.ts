@@ -36,17 +36,45 @@ export const quizzes = pgTable("quizzes", {
 export const insertStudyTopicSchema = createInsertSchema(studyTopics).omit({
   id: true,
   createdAt: true,
-});
+}).extend({
+  specificAreas: z.string().optional().transform(val => val || undefined)
+}).transform(data => ({
+  subject: data.subject,
+  level: data.level,
+  focus: data.specificAreas || data.focus,
+  recommendations: data.recommendations
+}));
 
 export const insertTextSummarySchema = createInsertSchema(textSummaries).omit({
   id: true,
   createdAt: true,
-});
+}).extend({
+  text: z.string(),
+  length: z.string(),
+  style: z.string()
+}).transform(data => ({
+  originalText: data.text || data.originalText,
+  summaryLength: data.length || data.summaryLength,
+  summaryStyle: data.style || data.summaryStyle,
+  summary: data.summary
+}));
 
 export const insertQuizSchema = createInsertSchema(quizzes).omit({
   id: true,
   createdAt: true,
-});
+}).extend({
+  topic: z.string(),
+  questionCount: z.number(),
+  questionType: z.string()
+}).transform(data => ({
+  source: "topic",
+  topic: data.topic,
+  content: null,
+  questionCount: data.questionCount,
+  questionType: data.questionType,
+  difficulty: "mixed",
+  questions: data.questions
+}));
 
 export type InsertStudyTopic = z.infer<typeof insertStudyTopicSchema>;
 export type StudyTopic = typeof studyTopics.$inferSelect;
