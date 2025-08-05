@@ -2,20 +2,167 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>StudyMind - AI Study Assistant</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f9f9f9;
+      }
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+      }
+      .logo {
+        width: 40px;
+        height: 40px;
+        background: #3b82f6;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        margin-right: 15px;
+      }
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .tab {
+        padding: 10px 20px;
+        background: #f3f4f6;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .tab.active {
+        background: #3b82f6;
+        color: white;
+      }
+      .content {
+        padding: 20px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      }
+      input, textarea, select {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #d1d5db;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      button {
+        background: #3b82f6;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        width: 100%;
+        margin-top: 10px;
+      }
+      button:hover {
+        background: #2563eb;
+      }
+    </style>
   </head>
   <body>
-    <div id="root">
-      <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: Arial, sans-serif;">
-        <div style="text-align: center;">
-          <h2>Loading StudyMind...</h2>
-          <p>If this message persists, please check the browser console for errors.</p>
+    <div class="container">
+      <div class="header">
+        <div class="logo">S</div>
+        <div>
+          <h1 style="margin: 0; font-size: 24px;">StudyMind</h1>
+          <p style="margin: 0; color: #666; font-size: 14px;">AI Study Assistant</p>
         </div>
       </div>
+      
+      <h2>Welcome to your AI Study Assistant</h2>
+      <p style="color: #666; margin-bottom: 30px;">Get personalized study recommendations, summarize complex texts, and test your knowledge with AI-generated quizzes.</p>
+      
+      <div class="tabs">
+        <button class="tab active" onclick="showTab('recommendations')">📚 Topic Recommendations</button>
+        <button class="tab" onclick="showTab('summarization')">📄 Text Summarization</button>
+        <button class="tab" onclick="showTab('quiz')">❓ Quiz Generation</button>
+      </div>
+      
+      <div id="recommendations" class="content">
+        <h3>Get Study Topic Recommendations</h3>
+        <input type="text" placeholder="Subject Area (e.g., Machine Learning, World History)">
+        <select>
+          <option>Beginner</option>
+          <option selected>Intermediate</option>
+          <option>Advanced</option>
+          <option>Graduate Level</option>
+        </select>
+        <textarea placeholder="Any specific areas you want to focus on? (Optional)" rows="3"></textarea>
+        <button onclick="alert('AI recommendations would be generated here!')">Generate Recommendations</button>
+      </div>
+      
+      <div id="summarization" class="content" style="display: none;">
+        <h3>Summarize Text</h3>
+        <textarea placeholder="Paste your text here to get a summary..." rows="8"></textarea>
+        <select>
+          <option>Brief Summary</option>
+          <option selected>Moderate Summary</option>
+          <option>Detailed Summary</option>
+        </select>
+        <select>
+          <option>Academic Style</option>
+          <option selected>Simple Style</option>
+          <option>Bullet Points</option>
+        </select>
+        <button onclick="alert('AI summary would be generated here!')">Generate Summary</button>
+      </div>
+      
+      <div id="quiz" class="content" style="display: none;">
+        <h3>Generate Quiz</h3>
+        <input type="text" placeholder="Topic for quiz (e.g., Photosynthesis, World War II)">
+        <select>
+          <option>5 Questions</option>
+          <option selected>10 Questions</option>
+          <option>15 Questions</option>
+        </select>
+        <select>
+          <option>Multiple Choice</option>
+          <option>True/False</option>
+          <option>Short Answer</option>
+          <option selected>Mixed</option>
+        </select>
+        <button onclick="alert('AI quiz would be generated here!')">Generate Quiz</button>
+      </div>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
-    <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
-    <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
+
+    <script>
+      function showTab(tabName) {
+        // Hide all content
+        document.getElementById('recommendations').style.display = 'none';
+        document.getElementById('summarization').style.display = 'none';
+        document.getElementById('quiz').style.display = 'none';
+        
+        // Remove active class from all tabs
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => tab.classList.remove('active'));
+        
+        // Show selected content and mark tab as active
+        document.getElementById(tabName).style.display = 'block';
+        event.target.classList.add('active');
+      }
+    </script>
   </body>
 </html>
