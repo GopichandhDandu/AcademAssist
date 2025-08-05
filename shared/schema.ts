@@ -33,48 +33,23 @@ export const quizzes = pgTable("quizzes", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertStudyTopicSchema = createInsertSchema(studyTopics).omit({
-  id: true,
-  createdAt: true,
-}).extend({
-  specificAreas: z.string().optional().transform(val => val || undefined)
-}).transform(data => ({
-  subject: data.subject,
-  level: data.level,
-  focus: data.specificAreas || data.focus,
-  recommendations: data.recommendations
-}));
+export const insertStudyTopicSchema = z.object({
+  subject: z.string().min(1, "Subject is required"),
+  level: z.string().min(1, "Level is required"),
+  specificAreas: z.string().optional()
+});
 
-export const insertTextSummarySchema = createInsertSchema(textSummaries).omit({
-  id: true,
-  createdAt: true,
-}).extend({
-  text: z.string(),
-  length: z.string(),
-  style: z.string()
-}).transform(data => ({
-  originalText: data.text || data.originalText,
-  summaryLength: data.length || data.summaryLength,
-  summaryStyle: data.style || data.summaryStyle,
-  summary: data.summary
-}));
+export const insertTextSummarySchema = z.object({
+  text: z.string().min(1, "Text is required"),
+  length: z.string().min(1, "Length is required"),
+  style: z.string().min(1, "Style is required")
+});
 
-export const insertQuizSchema = createInsertSchema(quizzes).omit({
-  id: true,
-  createdAt: true,
-}).extend({
-  topic: z.string(),
-  questionCount: z.number(),
-  questionType: z.string()
-}).transform(data => ({
-  source: "topic",
-  topic: data.topic,
-  content: null,
-  questionCount: data.questionCount,
-  questionType: data.questionType,
-  difficulty: "mixed",
-  questions: data.questions
-}));
+export const insertQuizSchema = z.object({
+  topic: z.string().min(1, "Topic is required"),
+  questionCount: z.number().min(1).max(20),
+  questionType: z.string().min(1, "Question type is required")
+});
 
 export type InsertStudyTopic = z.infer<typeof insertStudyTopicSchema>;
 export type StudyTopic = typeof studyTopics.$inferSelect;

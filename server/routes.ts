@@ -13,13 +13,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const recommendations = await generateStudyTopics(
         validatedData.subject,
         validatedData.level,
-        validatedData.focus || undefined
+        validatedData.specificAreas || undefined
       );
 
+      // Save to storage (with proper database fields)
       const studyTopic = await storage.createStudyTopic({
-        ...validatedData,
+        subject: validatedData.subject,
+        level: validatedData.level,
+        focus: validatedData.specificAreas || null,
         recommendations
-      });
+      } as any);
 
       res.json({ topics: recommendations });
     } catch (error: any) {
@@ -47,15 +50,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertTextSummarySchema.parse(req.body);
       
       const summaryResult = await summarizeText(
-        validatedData.originalText,
-        validatedData.summaryLength,
-        validatedData.summaryStyle
+        validatedData.text,
+        validatedData.length,
+        validatedData.style
       );
 
+      // Save to storage (with proper database fields)
       const textSummary = await storage.createTextSummary({
-        ...validatedData,
+        originalText: validatedData.text,
+        summaryLength: validatedData.length,
+        summaryStyle: validatedData.style,
         summary: summaryResult
-      });
+      } as any);
 
       res.json({ summary: summaryResult });
     } catch (error: any) {
@@ -83,18 +89,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertQuizSchema.parse(req.body);
       
       const questions = await generateQuiz(
-        validatedData.source,
-        validatedData.topic || "",
-        validatedData.content || "",
+        "topic",
+        validatedData.topic,
+        "",
         validatedData.questionCount,
         validatedData.questionType,
-        validatedData.difficulty
+        "mixed"
       );
 
+      // Save to storage (with proper database fields)
       const quiz = await storage.createQuiz({
-        ...validatedData,
+        source: "topic",
+        topic: validatedData.topic,
+        content: null,
+        questionCount: validatedData.questionCount,
+        questionType: validatedData.questionType,
+        difficulty: "mixed",
         questions
-      });
+      } as any);
 
       res.json({ questions });
     } catch (error: any) {
