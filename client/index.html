@@ -103,48 +103,60 @@
       
       <div id="recommendations" class="content">
         <h3>Get Study Topic Recommendations</h3>
-        <input type="text" placeholder="Subject Area (e.g., Machine Learning, World History)">
-        <select>
+        <input type="text" id="subject-input" placeholder="Subject Area (e.g., Machine Learning, World History)">
+        <select id="level-select">
           <option>Beginner</option>
           <option selected>Intermediate</option>
           <option>Advanced</option>
           <option>Graduate Level</option>
         </select>
-        <textarea placeholder="Any specific areas you want to focus on? (Optional)" rows="3"></textarea>
-        <button onclick="alert('AI recommendations would be generated here!')">Generate Recommendations</button>
+        <textarea id="focus-input" placeholder="Any specific areas you want to focus on? (Optional)" rows="3"></textarea>
+        <button onclick="generateRecommendations()">Generate Recommendations</button>
+        <div id="recommendations-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
+          <h4>Your Study Recommendations:</h4>
+          <div id="recommendations-content"></div>
+        </div>
       </div>
       
       <div id="summarization" class="content" style="display: none;">
         <h3>Summarize Text</h3>
-        <textarea placeholder="Paste your text here to get a summary..." rows="8"></textarea>
-        <select>
-          <option>Brief Summary</option>
-          <option selected>Moderate Summary</option>
-          <option>Detailed Summary</option>
+        <textarea id="text-input" placeholder="Paste your text here to get a summary..." rows="8"></textarea>
+        <select id="length-select">
+          <option>brief</option>
+          <option selected>moderate</option>
+          <option>detailed</option>
         </select>
-        <select>
-          <option>Academic Style</option>
-          <option selected>Simple Style</option>
-          <option>Bullet Points</option>
+        <select id="style-select">
+          <option>academic</option>
+          <option selected>simple</option>
+          <option>bullet</option>
         </select>
-        <button onclick="alert('AI summary would be generated here!')">Generate Summary</button>
+        <button onclick="generateSummary()">Generate Summary</button>
+        <div id="summary-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
+          <h4>Summary:</h4>
+          <div id="summary-content"></div>
+        </div>
       </div>
       
       <div id="quiz" class="content" style="display: none;">
         <h3>Generate Quiz</h3>
-        <input type="text" placeholder="Topic for quiz (e.g., Photosynthesis, World War II)">
-        <select>
-          <option>5 Questions</option>
-          <option selected>10 Questions</option>
-          <option>15 Questions</option>
+        <input type="text" id="topic-input" placeholder="Topic for quiz (e.g., Photosynthesis, World War II)">
+        <select id="count-select">
+          <option>5</option>
+          <option selected>10</option>
+          <option>15</option>
         </select>
-        <select>
-          <option>Multiple Choice</option>
-          <option>True/False</option>
-          <option>Short Answer</option>
-          <option selected>Mixed</option>
+        <select id="type-select">
+          <option>multiple_choice</option>
+          <option>true_false</option>
+          <option>short_answer</option>
+          <option selected>mixed</option>
         </select>
-        <button onclick="alert('AI quiz would be generated here!')">Generate Quiz</button>
+        <button onclick="generateQuiz()">Generate Quiz</button>
+        <div id="quiz-result" style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 6px; display: none;">
+          <h4>Your Quiz:</h4>
+          <div id="quiz-content"></div>
+        </div>
       </div>
     </div>
 
@@ -162,6 +174,128 @@
         // Show selected content and mark tab as active
         document.getElementById(tabName).style.display = 'block';
         event.target.classList.add('active');
+      }
+
+      async function generateRecommendations() {
+        const subject = document.getElementById('subject-input').value;
+        const level = document.getElementById('level-select').value;
+        const focus = document.getElementById('focus-input').value;
+        
+        if (!subject.trim()) {
+          alert('Please enter a subject area');
+          return;
+        }
+
+        const button = event.target;
+        button.disabled = true;
+        button.textContent = 'Generating...';
+
+        try {
+          const response = await fetch('/api/study-topics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ subject, level, specificAreas: focus })
+          });
+
+          const data = await response.json();
+          
+          document.getElementById('recommendations-content').innerHTML = 
+            data.topics.map(topic => `
+              <div style="margin-bottom: 15px; padding: 10px; border-left: 3px solid #3b82f6;">
+                <h5 style="margin: 0 0 5px 0; color: #1f2937;">${topic.title}</h5>
+                <p style="margin: 0; color: #6b7280; font-size: 14px;">${topic.description}</p>
+              </div>
+            `).join('');
+          
+          document.getElementById('recommendations-result').style.display = 'block';
+        } catch (error) {
+          alert('Error generating recommendations. Please try again.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Generate Recommendations';
+        }
+      }
+
+      async function generateSummary() {
+        const text = document.getElementById('text-input').value;
+        const length = document.getElementById('length-select').value;
+        const style = document.getElementById('style-select').value;
+        
+        if (!text.trim()) {
+          alert('Please enter text to summarize');
+          return;
+        }
+
+        const button = event.target;
+        button.disabled = true;
+        button.textContent = 'Generating...';
+
+        try {
+          const response = await fetch('/api/summaries', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text, length, style })
+          });
+
+          const data = await response.json();
+          
+          document.getElementById('summary-content').innerHTML = `
+            <div style="white-space: pre-wrap; line-height: 1.6;">${data.summary}</div>
+          `;
+          
+          document.getElementById('summary-result').style.display = 'block';
+        } catch (error) {
+          alert('Error generating summary. Please try again.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Generate Summary';
+        }
+      }
+
+      async function generateQuiz() {
+        const topic = document.getElementById('topic-input').value;
+        const count = parseInt(document.getElementById('count-select').value);
+        const type = document.getElementById('type-select').value;
+        
+        if (!topic.trim()) {
+          alert('Please enter a quiz topic');
+          return;
+        }
+
+        const button = event.target;
+        button.disabled = true;
+        button.textContent = 'Generating...';
+
+        try {
+          const response = await fetch('/api/quizzes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ topic, questionCount: count, questionType: type })
+          });
+
+          const data = await response.json();
+          
+          document.getElementById('quiz-content').innerHTML = 
+            data.questions.map((q, i) => `
+              <div style="margin-bottom: 20px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 6px;">
+                <h5 style="margin: 0 0 10px 0;">Question ${i + 1}: ${q.question}</h5>
+                ${q.options ? q.options.map((opt, j) => `
+                  <div style="margin: 5px 0;">
+                    <input type="radio" name="q${i}" value="${j}"> ${opt}
+                  </div>
+                `).join('') : `
+                  <textarea placeholder="Your answer..." style="width: 100%; margin-top: 10px; padding: 8px;"></textarea>
+                `}
+              </div>
+            `).join('');
+          
+          document.getElementById('quiz-result').style.display = 'block';
+        } catch (error) {
+          alert('Error generating quiz. Please try again.');
+        } finally {
+          button.disabled = false;
+          button.textContent = 'Generate Quiz';
+        }
       }
     </script>
   </body>
