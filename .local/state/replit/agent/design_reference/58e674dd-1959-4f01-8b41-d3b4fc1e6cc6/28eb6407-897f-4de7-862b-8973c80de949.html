@@ -1,0 +1,817 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMind - AI Study Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#388E3C',
+                        accent: '#F57C00',
+                        success: '#4CAF50',
+                        warning: '#FF9800',
+                        error: '#F44336',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .quiz-option {
+            transition: all 0.2s ease;
+        }
+        .quiz-option:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-xl flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-semibold text-gray-900">StudyMind</h1>
+                        <p class="text-xs text-gray-500">AI Study Assistant</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i class="fas fa-cog text-lg"></i>
+                    </button>
+                    <button class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i class="fas fa-user-circle text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: MainContent -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Welcome Section -->
+        <div class="mb-8">
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">Welcome to your AI Study Assistant</h2>
+            <p class="text-lg text-gray-600">Get personalized study recommendations, summarize complex texts, and test your knowledge with AI-generated quizzes.</p>
+        </div>
+
+        <!-- Feature Navigation Tabs -->
+        <!-- @STATE: activeTab:string = 'recommendations' -->
+        <div class="mb-8">
+            <nav class="flex space-x-8 border-b border-gray-200" role="tablist">
+                <button 
+                    class="tab-button py-2 px-1 border-b-2 font-medium text-sm transition-colors border-primary text-primary" 
+                    data-tab="recommendations"
+                    data-event="click:switchTab">
+                    <i class="fas fa-lightbulb mr-2"></i>
+                    Topic Recommendations
+                </button>
+                <button 
+                    class="tab-button py-2 px-1 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" 
+                    data-tab="summarization"
+                    data-event="click:switchTab">
+                    <i class="fas fa-file-text mr-2"></i>
+                    Text Summarization
+                </button>
+                <button 
+                    class="tab-button py-2 px-1 border-b-2 font-medium text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" 
+                    data-tab="quiz"
+                    data-event="click:switchTab">
+                    <i class="fas fa-question-circle mr-2"></i>
+                    Quiz Generation
+                </button>
+            </nav>
+        </div>
+
+        <!-- Tab Content Container -->
+        <div class="tab-container">
+            <!-- Topic Recommendations Tab -->
+            <div id="recommendations" class="tab-content active">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Input Section -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-search text-primary mr-2"></i>
+                                Get Study Topic Recommendations
+                            </h3>
+                            <form class="space-y-4" data-event="submit:getRecommendations">
+                                <div>
+                                    <label for="subject" class="block text-sm font-medium text-gray-700 mb-2">Subject Area</label>
+                                    <input 
+                                        type="text" 
+                                        id="subject" 
+                                        name="subject"
+                                        placeholder="e.g., Machine Learning, World History, Organic Chemistry"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                        data-bind="form.subject">
+                                </div>
+                                <div>
+                                    <label for="level" class="block text-sm font-medium text-gray-700 mb-2">Academic Level</label>
+                                    <select 
+                                        id="level" 
+                                        name="level"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                        data-bind="form.level">
+                                        <option value="beginner">Beginner</option>
+                                        <option value="intermediate">Intermediate</option>
+                                        <option value="advanced">Advanced</option>
+                                        <option value="graduate">Graduate Level</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="focus" class="block text-sm font-medium text-gray-700 mb-2">Study Focus (Optional)</label>
+                                    <textarea 
+                                        id="focus" 
+                                        name="focus"
+                                        rows="3"
+                                        placeholder="Any specific areas you want to focus on or avoid?"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                                        data-bind="form.focus"></textarea>
+                                </div>
+                                <button 
+                                    type="submit" 
+                                    class="w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
+                                    <span class="generate-btn-text">Generate Recommendations</span>
+                                    <div class="loading-spinner hidden ml-2">
+                                        <i class="fas fa-spinner"></i>
+                                    </div>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Example Topics -->
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h4 class="text-sm font-medium text-blue-900 mb-2">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                Example Subjects
+                            </h4>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full cursor-pointer hover:bg-blue-200 transition-colors" data-event="click:fillSubject" data-subject="Data Structures and Algorithms">Data Structures</span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full cursor-pointer hover:bg-blue-200 transition-colors" data-event="click:fillSubject" data-subject="Renaissance Art">Renaissance Art</span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full cursor-pointer hover:bg-blue-200 transition-colors" data-event="click:fillSubject" data-subject="Quantum Physics">Quantum Physics</span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full cursor-pointer hover:bg-blue-200 transition-colors" data-event="click:fillSubject" data-subject="Molecular Biology">Molecular Biology</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-list text-secondary mr-2"></i>
+                                Recommended Study Topics
+                            </h3>
+                            
+                            <!-- @STATE: recommendationsLoading:boolean = false -->
+                            <div class="recommendations-loading hidden">
+                                <div class="flex items-center justify-center py-8">
+                                    <div class="loading-spinner mr-3">
+                                        <i class="fas fa-spinner text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-gray-600">Generating personalized recommendations...</span>
+                                </div>
+                            </div>
+
+                            <!-- @STATE: recommendations:array = [] -->
+                            <div class="recommendations-results hidden">
+                                <!-- @MAP: recommendations.map(topic => ( -->
+                                <div class="space-y-4">
+                                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-primary transition-colors cursor-pointer" data-mock="true">
+                                        <div class="flex items-start justify-between">
+                                            <div class="flex-1">
+                                                <h4 class="font-medium text-gray-900 mb-1" data-bind="topic.title">Neural Networks Fundamentals</h4>
+                                                <p class="text-sm text-gray-600 mb-2" data-bind="topic.description">Understanding the basics of artificial neural networks, including perceptrons, activation functions, and basic architectures.</p>
+                                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                                    <span><i class="fas fa-clock mr-1"></i><span data-bind="topic.duration">2-3 hours</span></span>
+                                                    <span><i class="fas fa-signal mr-1"></i><span data-bind="topic.difficulty">Intermediate</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <button class="text-primary hover:text-blue-700 transition-colors" data-event="click:saveTopicForLater">
+                                                    <i class="fas fa-bookmark"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-primary transition-colors cursor-pointer" data-mock="true">
+                                        <div class="flex items-start justify-between">
+                                            <div class="flex-1">
+                                                <h4 class="font-medium text-gray-900 mb-1" data-bind="topic.title">Backpropagation Algorithm</h4>
+                                                <p class="text-sm text-gray-600 mb-2" data-bind="topic.description">Deep dive into how neural networks learn through gradient descent and backpropagation.</p>
+                                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                                    <span><i class="fas fa-clock mr-1"></i><span data-bind="topic.duration">3-4 hours</span></span>
+                                                    <span><i class="fas fa-signal mr-1"></i><span data-bind="topic.difficulty">Advanced</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <button class="text-primary hover:text-blue-700 transition-colors" data-event="click:saveTopicForLater">
+                                                    <i class="fas fa-bookmark"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200 hover:border-primary transition-colors cursor-pointer" data-mock="true">
+                                        <div class="flex items-start justify-between">
+                                            <div class="flex-1">
+                                                <h4 class="font-medium text-gray-900 mb-1" data-bind="topic.title">Convolutional Neural Networks</h4>
+                                                <p class="text-sm text-gray-600 mb-2" data-bind="topic.description">Specialized networks for image processing, including convolution layers, pooling, and common architectures.</p>
+                                                <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                                    <span><i class="fas fa-clock mr-1"></i><span data-bind="topic.duration">4-5 hours</span></span>
+                                                    <span><i class="fas fa-signal mr-1"></i><span data-bind="topic.difficulty">Advanced</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="ml-4">
+                                                <button class="text-primary hover:text-blue-700 transition-colors" data-event="click:saveTopicForLater">
+                                                    <i class="fas fa-bookmark"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="recommendations-empty text-center py-8">
+                                <i class="fas fa-search text-gray-300 text-4xl mb-4"></i>
+                                <p class="text-gray-500">Enter a subject area to get personalized study topic recommendations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Text Summarization Tab -->
+            <div id="summarization" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Input Section -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-compress-alt text-primary mr-2"></i>
+                                Summarize Complex Text
+                            </h3>
+                            <form class="space-y-4" data-event="submit:generateSummary">
+                                <div>
+                                    <label for="input-text" class="block text-sm font-medium text-gray-700 mb-2">Text to Summarize</label>
+                                    <textarea 
+                                        id="input-text" 
+                                        name="inputText"
+                                        rows="12"
+                                        placeholder="Paste your text here... (articles, research papers, lecture notes, etc.)"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                                        data-bind="form.inputText"></textarea>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="summary-length" class="block text-sm font-medium text-gray-700 mb-2">Summary Length</label>
+                                        <select 
+                                            id="summary-length" 
+                                            name="summaryLength"
+                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                            data-bind="form.summaryLength">
+                                            <option value="brief">Brief (2-3 sentences)</option>
+                                            <option value="moderate" selected>Moderate (1 paragraph)</option>
+                                            <option value="detailed">Detailed (2-3 paragraphs)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="summary-style" class="block text-sm font-medium text-gray-700 mb-2">Style</label>
+                                        <select 
+                                            id="summary-style" 
+                                            name="summaryStyle"
+                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                            data-bind="form.summaryStyle">
+                                            <option value="academic">Academic</option>
+                                            <option value="simple" selected>Simple & Clear</option>
+                                            <option value="bullet">Bullet Points</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button 
+                                    type="submit" 
+                                    class="w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
+                                    <span class="summarize-btn-text">Generate Summary</span>
+                                    <div class="loading-spinner hidden ml-2">
+                                        <i class="fas fa-spinner"></i>
+                                    </div>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Quick Examples -->
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                            <h4 class="text-sm font-medium text-green-900 mb-2">
+                                <i class="fas fa-lightbulb mr-1"></i>
+                                Try These Examples
+                            </h4>
+                            <div class="space-y-2 text-sm">
+                                <button class="block w-full text-left px-3 py-2 bg-green-100 text-green-800 rounded hover:bg-green-200 transition-colors" data-event="click:fillSampleText" data-sample="academic">
+                                    Academic research paper excerpt
+                                </button>
+                                <button class="block w-full text-left px-3 py-2 bg-green-100 text-green-800 rounded hover:bg-green-200 transition-colors" data-event="click:fillSampleText" data-sample="news">
+                                    News article or blog post
+                                </button>
+                                <button class="block w-full text-left px-3 py-2 bg-green-100 text-green-800 rounded hover:bg-green-200 transition-colors" data-event="click:fillSampleText" data-sample="textbook">
+                                    Textbook chapter section
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-file-alt text-secondary mr-2"></i>
+                                Generated Summary
+                            </h3>
+                            
+                            <!-- @STATE: summaryLoading:boolean = false -->
+                            <div class="summary-loading hidden">
+                                <div class="flex items-center justify-center py-8">
+                                    <div class="loading-spinner mr-3">
+                                        <i class="fas fa-spinner text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-gray-600">Analyzing and summarizing your text...</span>
+                                </div>
+                            </div>
+
+                            <!-- @STATE: summary:object = null -->
+                            <div class="summary-results hidden">
+                                <div class="space-y-4" data-mock="true">
+                                    <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                                        <h4 class="font-medium text-blue-900 mb-2">Key Points</h4>
+                                        <div class="text-sm text-blue-800 space-y-1" data-bind="summary.keyPoints">
+                                            <p>• Machine learning algorithms require large datasets for effective training</p>
+                                            <p>• Neural networks excel at pattern recognition and complex data relationships</p>
+                                            <p>• Proper validation techniques prevent overfitting and ensure model generalization</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="prose prose-sm max-w-none">
+                                        <h4 class="font-medium text-gray-900 mb-2">Summary</h4>
+                                        <p class="text-gray-700 leading-relaxed" data-bind="summary.content">
+                                            Machine learning represents a transformative approach to data analysis that enables computers to learn patterns without explicit programming. The effectiveness of these algorithms depends heavily on the quality and quantity of training data, with neural networks showing particular strength in identifying complex relationships within large datasets. To ensure reliable performance, practitioners must implement proper validation techniques that prevent overfitting and promote model generalization to new data.
+                                        </p>
+                                    </div>
+
+                                    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+                                        <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                            <span><i class="fas fa-clock mr-1"></i>Original: <span data-bind="summary.originalLength">1,250 words</span></span>
+                                            <span><i class="fas fa-compress mr-1"></i>Summary: <span data-bind="summary.summaryLength">125 words</span></span>
+                                            <span><i class="fas fa-percentage mr-1"></i>Reduction: <span data-bind="summary.reduction">90%</span></span>
+                                        </div>
+                                        <div class="flex space-x-2">
+                                            <button class="text-primary hover:text-blue-700 transition-colors" data-event="click:copySummary">
+                                                <i class="fas fa-copy"></i>
+                                            </button>
+                                            <button class="text-primary hover:text-blue-700 transition-colors" data-event="click:downloadSummary">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="summary-empty text-center py-8">
+                                <i class="fas fa-file-text text-gray-300 text-4xl mb-4"></i>
+                                <p class="text-gray-500">Paste your text above to generate a concise summary</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Generation Tab -->
+            <div id="quiz" class="tab-content">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <!-- Input Section -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                                <i class="fas fa-question-circle text-primary mr-2"></i>
+                                Generate Practice Quiz
+                            </h3>
+                            <form class="space-y-4" data-event="submit:generateQuiz">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-3">Quiz Source</label>
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                            <input type="radio" name="quizSource" value="topic" class="mr-3 text-primary" checked data-bind="form.quizSource">
+                                            <div>
+                                                <div class="font-medium text-gray-900">Topic-Based</div>
+                                                <div class="text-xs text-gray-500">Generate from a subject</div>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:border-primary transition-colors">
+                                            <input type="radio" name="quizSource" value="text" class="mr-3 text-primary" data-bind="form.quizSource">
+                                            <div>
+                                                <div class="font-medium text-gray-900">Text-Based</div>
+                                                <div class="text-xs text-gray-500">Generate from content</div>
+                                            </div>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Topic Input -->
+                                <div class="topic-input">
+                                    <label for="quiz-topic" class="block text-sm font-medium text-gray-700 mb-2">Topic or Subject</label>
+                                    <input 
+                                        type="text" 
+                                        id="quiz-topic" 
+                                        name="quizTopic"
+                                        placeholder="e.g., Photosynthesis, French Revolution, Calculus Derivatives"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                        data-bind="form.quizTopic">
+                                </div>
+
+                                <!-- Text Input (Hidden by default) -->
+                                <div class="text-input hidden">
+                                    <label for="quiz-content" class="block text-sm font-medium text-gray-700 mb-2">Content for Quiz</label>
+                                    <textarea 
+                                        id="quiz-content" 
+                                        name="quizContent"
+                                        rows="6"
+                                        placeholder="Paste the content you want to create quiz questions from..."
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all resize-none"
+                                        data-bind="form.quizContent"></textarea>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label for="question-count" class="block text-sm font-medium text-gray-700 mb-2">Number of Questions</label>
+                                        <select 
+                                            id="question-count" 
+                                            name="questionCount"
+                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                            data-bind="form.questionCount">
+                                            <option value="5" selected>5 Questions</option>
+                                            <option value="10">10 Questions</option>
+                                            <option value="15">15 Questions</option>
+                                            <option value="20">20 Questions</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="question-type" class="block text-sm font-medium text-gray-700 mb-2">Question Type</label>
+                                        <select 
+                                            id="question-type" 
+                                            name="questionType"
+                                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                            data-bind="form.questionType">
+                                            <option value="multiple-choice" selected>Multiple Choice</option>
+                                            <option value="true-false">True/False</option>
+                                            <option value="short-answer">Short Answer</option>
+                                            <option value="mixed">Mixed Types</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label for="difficulty-level" class="block text-sm font-medium text-gray-700 mb-2">Difficulty Level</label>
+                                    <select 
+                                        id="difficulty-level" 
+                                        name="difficultyLevel"
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                        data-bind="form.difficultyLevel">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="hard">Hard</option>
+                                        <option value="mixed">Mixed Difficulty</option>
+                                    </select>
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    class="w-full bg-primary text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center">
+                                    <span class="quiz-btn-text">Generate Quiz</span>
+                                    <div class="loading-spinner hidden ml-2">
+                                        <i class="fas fa-spinner"></i>
+                                    </div>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Quiz Results Section -->
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900">
+                                    <i class="fas fa-clipboard-list text-secondary mr-2"></i>
+                                    Practice Quiz
+                                </h3>
+                                <div class="quiz-controls hidden flex items-center space-x-2">
+                                    <button class="text-sm text-primary hover:text-blue-700 transition-colors" data-event="click:resetQuiz">
+                                        <i class="fas fa-redo mr-1"></i>Retake
+                                    </button>
+                                    <button class="text-sm text-primary hover:text-blue-700 transition-colors" data-event="click:exportQuiz">
+                                        <i class="fas fa-download mr-1"></i>Export
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- @STATE: quizLoading:boolean = false -->
+                            <div class="quiz-loading hidden">
+                                <div class="flex items-center justify-center py-8">
+                                    <div class="loading-spinner mr-3">
+                                        <i class="fas fa-spinner text-primary text-xl"></i>
+                                    </div>
+                                    <span class="text-gray-600">Creating your personalized quiz...</span>
+                                </div>
+                            </div>
+
+                            <!-- @STATE: quizQuestions:array = [] -->
+                            <div class="quiz-content hidden">
+                                <div class="space-y-6" data-mock="true">
+                                    <!-- Quiz Progress -->
+                                    <div class="flex items-center justify-between text-sm text-gray-600 mb-4">
+                                        <span>Question <span class="current-question" data-bind="currentQuestion">1</span> of <span class="total-questions" data-bind="totalQuestions">5</span></span>
+                                        <span>Score: <span class="current-score" data-bind="currentScore">0</span>/<span class="total-score" data-bind="totalScore">5</span></span>
+                                    </div>
+
+                                    <!-- Progress Bar -->
+                                    <div class="w-full bg-gray-200 rounded-full h-2 mb-6">
+                                        <div class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 20%" data-bind="progressWidth"></div>
+                                    </div>
+
+                                    <!-- Sample Question -->
+                                    <div class="question-container">
+                                        <h4 class="font-medium text-gray-900 mb-4 text-lg" data-bind="currentQuestion.text">
+                                            What is the primary function of chlorophyll in photosynthesis?
+                                        </h4>
+                                        
+                                        <!-- Multiple Choice Options -->
+                                        <div class="space-y-3">
+                                            <!-- @MAP: currentQuestion.options.map(option => ( -->
+                                            <label class="quiz-option flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-all">
+                                                <input type="radio" name="answer" value="a" class="mr-3 text-primary" data-bind="selectedAnswer">
+                                                <span class="text-gray-700" data-bind="option.text">To absorb light energy for the light-dependent reactions</span>
+                                            </label>
+                                            <label class="quiz-option flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-all">
+                                                <input type="radio" name="answer" value="b" class="mr-3 text-primary" data-bind="selectedAnswer">
+                                                <span class="text-gray-700" data-bind="option.text">To store glucose molecules</span>
+                                            </label>
+                                            <label class="quiz-option flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-all">
+                                                <input type="radio" name="answer" value="c" class="mr-3 text-primary" data-bind="selectedAnswer">
+                                                <span class="text-gray-700" data-bind="option.text">To release oxygen into the atmosphere</span>
+                                            </label>
+                                            <label class="quiz-option flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-primary transition-all">
+                                                <input type="radio" name="answer" value="d" class="mr-3 text-primary" data-bind="selectedAnswer">
+                                                <span class="text-gray-700" data-bind="option.text">To convert carbon dioxide into water</span>
+                                            </label>
+                                            <!-- @END_MAP )) -->
+                                        </div>
+
+                                        <!-- Navigation Buttons -->
+                                        <div class="flex justify-between mt-6">
+                                            <button class="px-4 py-2 text-gray-600 hover:text-gray-800 transition-colors" data-event="click:previousQuestion" disabled>
+                                                <i class="fas fa-chevron-left mr-1"></i>Previous
+                                            </button>
+                                            <button class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700 transition-colors" data-event="click:nextQuestion">
+                                                Next<i class="fas fa-chevron-right ml-1"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quiz Results (Hidden until completion) -->
+                                    <div class="quiz-results hidden">
+                                        <div class="text-center py-6">
+                                            <div class="text-4xl text-success mb-2">
+                                                <i class="fas fa-trophy"></i>
+                                            </div>
+                                            <h4 class="text-xl font-semibold text-gray-900 mb-2">Quiz Complete!</h4>
+                                            <p class="text-lg text-gray-600 mb-4">
+                                                You scored <span class="font-bold text-primary" data-bind="finalScore">4 out of 5</span>
+                                            </p>
+                                            <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                                                <div class="text-center">
+                                                    <div class="text-2xl font-bold text-success" data-bind="correctAnswers">4</div>
+                                                    <div class="text-sm text-gray-600">Correct</div>
+                                                </div>
+                                                <div class="text-center">
+                                                    <div class="text-2xl font-bold text-error" data-bind="incorrectAnswers">1</div>
+                                                    <div class="text-sm text-gray-600">Incorrect</div>
+                                                </div>
+                                                <div class="text-center">
+                                                    <div class="text-2xl font-bold text-primary" data-bind="percentage">80%</div>
+                                                    <div class="text-sm text-gray-600">Score</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Empty State -->
+                            <div class="quiz-empty text-center py-8">
+                                <i class="fas fa-question-circle text-gray-300 text-4xl mb-4"></i>
+                                <p class="text-gray-500">Generate a quiz to start practicing your knowledge</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- @END_COMPONENT: MainContent -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-gray-900">StudyMind</p>
+                        <p class="text-xs text-gray-500">Powered by AI</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6 text-sm text-gray-600">
+                    <a href="#" class="hover:text-primary transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-primary transition-colors">Terms of Service</a>
+                    <a href="#" class="hover:text-primary transition-colors">Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        // Tab switching functionality
+        (function() {
+            function initializeTabs() {
+                const tabButtons = document.querySelectorAll('.tab-button');
+                const tabContents = document.querySelectorAll('.tab-content');
+
+                tabButtons.forEach(button => {
+                    button.addEventListener('click', function() {
+                        const targetTab = this.getAttribute('data-tab');
+                        
+                        // Update button states
+                        tabButtons.forEach(btn => {
+                            btn.classList.remove('border-primary', 'text-primary');
+                            btn.classList.add('border-transparent', 'text-gray-500');
+                        });
+                        this.classList.remove('border-transparent', 'text-gray-500');
+                        this.classList.add('border-primary', 'text-primary');
+                        
+                        // Update content visibility
+                        tabContents.forEach(content => {
+                            content.classList.remove('active');
+                        });
+                        document.getElementById(targetTab).classList.add('active');
+                    });
+                });
+            }
+
+            // Initialize when DOM is loaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeTabs);
+            } else {
+                initializeTabs();
+            }
+        })();
+
+        // Quiz source toggle functionality
+        (function() {
+            function initializeQuizSourceToggle() {
+                const radioButtons = document.querySelectorAll('input[name="quizSource"]');
+                const topicInput = document.querySelector('.topic-input');
+                const textInput = document.querySelector('.text-input');
+
+                radioButtons.forEach(radio => {
+                    radio.addEventListener('change', function() {
+                        if (this.value === 'topic') {
+                            topicInput.classList.remove('hidden');
+                            textInput.classList.add('hidden');
+                        } else {
+                            topicInput.classList.add('hidden');
+                            textInput.classList.remove('hidden');
+                        }
+                    });
+                });
+            }
+
+            // Initialize when DOM is loaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initializeQuizSourceToggle);
+            } else {
+                initializeQuizSourceToggle();
+            }
+        })();
+
+        // Sample text filling functionality
+        (function() {
+            const sampleTexts = {
+                academic: "Machine learning algorithms have revolutionized the field of artificial intelligence by enabling computers to learn patterns from data without explicit programming. These algorithms work by analyzing large datasets to identify underlying patterns and relationships, which can then be used to make predictions or decisions on new, unseen data. The effectiveness of machine learning models depends heavily on the quality and quantity of training data, as well as the appropriate selection of algorithms for specific tasks. Neural networks, a subset of machine learning, have shown particular promise in areas such as image recognition, natural language processing, and predictive analytics.",
+                news: "Scientists at a leading research university have developed a new renewable energy technology that could significantly reduce carbon emissions from industrial processes. The breakthrough involves a novel solar panel design that increases energy conversion efficiency by 30% compared to traditional photovoltaic cells. The research team spent five years developing the technology, which uses advanced materials and innovative manufacturing techniques. Initial tests show promising results, and the researchers plan to begin commercial trials next year. This development could play a crucial role in achieving global climate goals and transitioning to sustainable energy sources.",
+                textbook: "Photosynthesis is the biological process by which plants, algae, and certain bacteria convert light energy, usually from the sun, into chemical energy stored in glucose molecules. This process occurs in two main stages: the light-dependent reactions (photosystem I and II) and the light-independent reactions (Calvin cycle). During the light-dependent reactions, chlorophyll and other pigments absorb light energy in the chloroplasts, specifically in the thylakoid membranes. This energy is used to split water molecules, releasing oxygen as a byproduct and generating ATP and NADPH. The Calvin cycle then uses these energy carriers along with carbon dioxide from the atmosphere to produce glucose through a series of enzymatic reactions."
+            };
+
+            function fillSampleText(type) {
+                const textarea = document.getElementById('input-text');
+                if (textarea && sampleTexts[type]) {
+                    textarea.value = sampleTexts[type];
+                    // Switch to summarization tab if not already there
+                    const summaryTab = document.querySelector('[data-tab="summarization"]');
+                    if (summaryTab) {
+                        summaryTab.click();
+                    }
+                }
+            }
+
+            // Add event listeners for sample text buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.hasAttribute('data-sample')) {
+                    const sampleType = e.target.getAttribute('data-sample');
+                    fillSampleText(sampleType);
+                }
+            });
+        })();
+
+        // Form submission placeholders
+        (function() {
+            // TODO: Replace with actual API integrations
+            function handleFormSubmission(formType, formData) {
+                console.log(`${formType} form submitted:`, formData);
+                // TODO: Implement OpenAI API calls here
+                // TODO: Handle loading states and error handling
+                // TODO: Update UI with results
+            }
+
+            // Recommendations form
+            document.addEventListener('submit', function(e) {
+                if (e.target.closest('[data-event*="getRecommendations"]')) {
+                    e.preventDefault();
+                    // TODO: Implement recommendations API call
+                    console.log('Getting study recommendations...');
+                }
+            });
+
+            // Summary form
+            document.addEventListener('submit', function(e) {
+                if (e.target.closest('[data-event*="generateSummary"]')) {
+                    e.preventDefault();
+                    // TODO: Implement summarization API call
+                    console.log('Generating summary...');
+                }
+            });
+
+            // Quiz form
+            document.addEventListener('submit', function(e) {
+                if (e.target.closest('[data-event*="generateQuiz"]')) {
+                    e.preventDefault();
+                    // TODO: Implement quiz generation API call
+                    console.log('Generating quiz...');
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
